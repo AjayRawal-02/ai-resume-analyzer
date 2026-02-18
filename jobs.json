@@ -1,26 +1,23 @@
 {
-  "Data Scientist": [
-    "python",
-    "sql",
-    "machine learning",
-    "statistics",
-    "data analysis",
-    "nlp"
-  ],
-  "AI Engineer": [
-    "python",
-    "deep learning",
-    "tensorflow",
-    "pytorch",
-    "machine learning",
-    "ai"
-  ],
-  "Data Analyst": [
-    "excel",
-    "sql",
-    "data visualization",
-    "power bi",
-    "tableau",
-    "statistics"
-  ]
+"Data Scientist": ["python","machine learning","statistics","data analysis","nlp","pandas","numpy"],
+"AI Engineer": ["python","deep learning","tensorflow","pytorch","machine learning","genai","llm"],
+"ML Engineer": ["python","machine learning","mlops","docker","kubernetes","tensorflow"],
+"Data Analyst": ["sql","excel","power bi","tableau","data visualization","statistics"],
+"Software Engineer": ["python","java","c++","data structures","algorithms","git"],
+"Backend Developer": ["python","java","node","sql","rest api","microservices","docker"],
+"Frontend Developer": ["javascript","react","html","css","typescript","ui","ux"],
+"Full Stack Developer": ["javascript","react","node","sql","html","css","rest api"],
+"DevOps Engineer": ["docker","kubernetes","aws","ci/cd","linux","terraform"],
+"Cloud Engineer": ["aws","azure","gcp","docker","kubernetes","cloud computing"],
+"Data Engineer": ["python","sql","spark","etl","airflow","data engineering"],
+"MLOps Engineer": ["mlops","python","docker","kubernetes","ci/cd","cloud"],
+"NLP Engineer": ["python","nlp","transformers","llm","deep learning"],
+"Computer Vision Engineer": ["python","opencv","deep learning","computer vision"],
+"Cybersecurity Engineer": ["cybersecurity","network security","linux","cryptography"],
+"Blockchain Developer": ["blockchain","solidity","web3","cryptography"],
+"Mobile Developer": ["android","ios","flutter","react native"],
+"QA Engineer": ["testing","selenium","pytest","automation"],
+"UI/UX Designer": ["ui","ux","figma","design systems"],
+"BI Analyst": ["power bi","sql","data visualization","excel"],
+"Product Analyst": ["sql","data analysis","statistics","excel"]
 }

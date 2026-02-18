@@ -4,54 +4,73 @@ from utils import (
     load_jobs,
     extract_text_from_pdf,
     extract_skills,
-    match_score,
+    semantic_score,
+    role_scores,
     missing_skills,
 )
 
-st.set_page_config(page_title="AI Resume Analyzer", layout="centered")
+st.set_page_config(page_title="Universal AI Resume Analyzer", layout="wide")
 
-st.title("📄 AI Resume Analyzer")
-st.write("Upload your resume and see job match, skills & gaps")
+st.title("🤖 Universal AI Resume Analyzer")
+st.write("Auto role detection • JD match • ATS score • Multi-role ranking")
 
 skills_db = load_skills()
 jobs_db = load_jobs()
 
-job_role = st.selectbox("Select target job role", list(jobs_db.keys()))
-uploaded_file = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
+col1, col2 = st.columns(2)
 
-if uploaded_file:
-    with st.spinner("Analyzing resume..."):
-        resume_text = extract_text_from_pdf(uploaded_file)
-        resume_skills = extract_skills(resume_text, skills_db)
-        job_skills = jobs_db[job_role]
+with col1:
+    resume_file = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
 
-        score = match_score(resume_text, job_skills)
-        score_percent = round(score * 100, 2)
+with col2:
+    jd_file = st.file_uploader("Upload Job Description (PDF)", type=["pdf"])
 
-        missing = missing_skills(resume_skills, job_skills)
+if resume_file:
+    resume_text = extract_text_from_pdf(resume_file)
+    resume_skills = extract_skills(resume_text, skills_db)
 
-    st.success("Analysis complete ✅")
-
-    st.subheader("📊 Job Match Score")
-    st.progress(min(score, 1.0))
-    st.write(f"**{score_percent}% match for {job_role}**")
-
-    st.subheader("✅ Skills Found")
+    st.subheader("✅ Detected Skills")
     if resume_skills:
         st.write(", ".join(resume_skills))
     else:
         st.write("No known skills detected")
 
-    st.subheader("❌ Missing Skills")
+    # AUTO ROLE DETECTION
+    scores = role_scores(resume_text, jobs_db)
+    sorted_roles = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+
+    st.subheader("🎯 Top Matching Roles")
+    for role, score in sorted_roles[:5]:
+        st.write(f"{role}: {round(score*100,2)}%")
+
+    best_role = sorted_roles[0][0]
+    best_score = sorted_roles[0][1]
+
+    st.subheader("🏆 Best Role Match")
+    st.progress(min(best_score,1.0))
+    st.write(f"Best role: **{best_role}** ({round(best_score*100,2)}%)")
+
+    job_skills = jobs_db[best_role]
+    missing = missing_skills(resume_skills, job_skills)
+
+    st.subheader("❌ Missing Skills for Best Role")
     if missing:
         st.write(", ".join(missing))
     else:
         st.write("No major skill gaps")
 
-    st.subheader("💡 Suggestions")
-    if score_percent > 80:
-        st.write("Strong match. Resume well aligned.")
-    elif score_percent > 60:
-        st.write("Good match. Add missing skills to improve.")
-    else:
-        st.write("Low match. Consider adding key skills/projects.")
+    # JD MATCH / ATS SCORE
+    if jd_file:
+        jd_text = extract_text_from_pdf(jd_file)
+        ats = semantic_score(resume_text, jd_text)
+
+        st.subheader("📄 ATS Match Score (Resume vs JD)")
+        st.progress(min(ats,1.0))
+        st.write(f"{round(ats*100,2)}% match with job description")
+
+        if ats > 0.8:
+            st.success("Strong ATS match")
+        elif ats > 0.6:
+            st.warning("Moderate ATS match")
+        else:
+            st.error("Low ATS match")

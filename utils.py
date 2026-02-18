@@ -2,7 +2,6 @@ import pdfplumber
 import json
 from sentence_transformers import SentenceTransformer, util
 
-# load embedding model once
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
 def load_skills():
@@ -17,8 +16,9 @@ def extract_text_from_pdf(file):
     text = ""
     with pdfplumber.open(file) as pdf:
         for page in pdf.pages:
-            if page.extract_text():
-                text += page.extract_text() + " "
+            t = page.extract_text()
+            if t:
+                text += t + " "
     return text.lower()
 
 def extract_skills(text, skills_db):
@@ -28,12 +28,18 @@ def extract_skills(text, skills_db):
             found.append(skill)
     return list(set(found))
 
-def match_score(resume_text, job_skills):
-    job_text = " ".join(job_skills)
-    emb1 = model.encode(resume_text)
-    emb2 = model.encode(job_text)
+def semantic_score(text1, text2):
+    emb1 = model.encode(text1)
+    emb2 = model.encode(text2)
     score = util.cos_sim(emb1, emb2)
     return float(score)
+
+def role_scores(resume_text, jobs_db):
+    scores = {}
+    for role, skills in jobs_db.items():
+        job_text = " ".join(skills)
+        scores[role] = semantic_score(resume_text, job_text)
+    return scores
 
 def missing_skills(resume_skills, job_skills):
     return list(set(job_skills) - set(resume_skills))
