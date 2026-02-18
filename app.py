@@ -17,14 +17,32 @@ st.write("Auto role detection • JD match • ATS score • Multi-role ranking"
 skills_db = load_skills()
 jobs_db = load_jobs()
 
-col1, col2 = st.columns(2)
+# ===== Resume Upload =====
+resume_file = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
 
-with col1:
-    resume_file = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
+# ===== JD INPUT MODE =====
+st.subheader("Job Description Input")
 
-with col2:
-    jd_file = st.file_uploader("Upload Job Description (PDF)", type=["pdf"])
+jd_mode = st.radio(
+    "Choose JD input method:",
+    ["Paste text", "Upload PDF"]
+)
 
+jd_text = ""
+
+if jd_mode == "Paste text":
+    jd_text = st.text_area(
+        "Paste Job Description here",
+        height=200,
+        placeholder="Paste job description..."
+    )
+
+elif jd_mode == "Upload PDF":
+    jd_file = st.file_uploader("Upload Job Description PDF", type=["pdf"])
+    if jd_file:
+        jd_text = extract_text_from_pdf(jd_file)
+
+# ===== ANALYSIS =====
 if resume_file:
     resume_text = extract_text_from_pdf(resume_file)
     resume_skills = extract_skills(resume_text, skills_db)
@@ -47,7 +65,7 @@ if resume_file:
     best_score = sorted_roles[0][1]
 
     st.subheader("🏆 Best Role Match")
-    st.progress(min(best_score,1.0))
+    st.progress(min(best_score, 1.0))
     st.write(f"Best role: **{best_role}** ({round(best_score*100,2)}%)")
 
     job_skills = jobs_db[best_role]
@@ -59,13 +77,12 @@ if resume_file:
     else:
         st.write("No major skill gaps")
 
-    # JD MATCH / ATS SCORE
-    if jd_file:
-        jd_text = extract_text_from_pdf(jd_file)
+    # ===== ATS SCORE =====
+    if jd_text:
         ats = semantic_score(resume_text, jd_text)
 
         st.subheader("📄 ATS Match Score (Resume vs JD)")
-        st.progress(min(ats,1.0))
+        st.progress(min(ats, 1.0))
         st.write(f"{round(ats*100,2)}% match with job description")
 
         if ats > 0.8:
