@@ -1,0 +1,26 @@
+{
+  "Data Scientist": [
+    "python",
+    "sql",
+    "machine learning",
+    "statistics",
+    "data analysis",
+    "nlp"
+  ],
+  "AI Engineer": [
+    "python",
+    "deep learning",
+    "tensorflow",
+    "pytorch",
+    "machine learning",
+    "ai"
+  ],
+  "Data Analyst": [
+    "excel",
+    "sql",
+    "data visualization",
+    "power bi",
+    "tableau",
+    "statistics"
+  ]
+}
